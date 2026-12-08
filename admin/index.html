@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Office · Shift &amp; Settle</title>
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login-box">
+    <h1>Shift <span>&amp;</span> Settle</h1>
+    <p>Office sign-in</p>
+    <label>Your office email<input type="email" name="email" autocomplete="email" required></label>
+    <button class="btn primary" type="submit">Email me a sign-in link</button>
+    <div id="code-row" hidden>
+      <label>If the email shows a code, type it here<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+      <button class="btn" type="button" id="code-btn">Sign in with code</button>
+    </div>
+    <p class="msg" id="login-msg" role="status"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <strong class="brand">Shift <span>&amp;</span> Settle <em>Office</em></strong>
+    <nav id="tabs">
+      <button data-tab="bookings" class="on">Bookings</button>
+      <button data-tab="calendar">Calendar</button>
+      <button data-tab="team">Crew &amp; vans</button>
+      <button data-tab="stats">Statistics</button>
+    </nav>
+    <button class="btn primary" id="new-btn">+ New booking</button>
+    <button class="btn ghost" id="out-btn">Sign out</button>
+  </header>
+  <p class="banner" id="banner" role="alert" hidden></p>
+  <main id="view"></main>
+</div>
+
+<div id="shade" hidden></div>
+<aside id="drawer" aria-label="Booking details" hidden></aside>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

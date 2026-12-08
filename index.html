@@ -645,9 +645,14 @@ section[id],form[id]{scroll-margin-top:84px}
             <input id="q-phone" type="tel" name="phone" autocomplete="tel" required>
           </label>
         </div>
+        <label><span>Email <small>(optional)</small></span>
+          <input id="q-email" type="email" name="email" autocomplete="email" maxlength="200">
+        </label>
+        <input type="text" name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
         <button class="btn btn-dark" type="submit" id="q-submit">Get my quote</button>
         <p class="form-note" role="status" aria-live="polite"></p>
         <p class="form-small" id="q-help">We reply with one clear price for the whole job.</p>
+        <p class="form-small">We save these details to reply and arrange your move. <a href="privacy.html" style="color:inherit">Privacy</a></p>
       </form>
     </div>
   </section>
@@ -1018,7 +1023,7 @@ section[id],form[id]{scroll-margin-top:84px}
         <ul>
           <li><a href="tel:+447565021113">07565 021113</a></li>
           <li><a href="https://wa.me/447565021113" target="_blank" rel="noopener">WhatsApp us</a></li>
-          <li>shiftandsettle.co.uk</li>
+          <li><a href="privacy.html">Privacy</a></li>
         </ul>
       </div>
     </div>
@@ -1128,9 +1133,20 @@ section[id],form[id]{scroll-margin-top:84px}
     document.body.insertBefore(strip, document.body.firstChild);
   }
 
-  // No email service yet: the form builds a WhatsApp message to the business number
-  // with the customer's details filled in; they press send in WhatsApp to finish.
+  // The form saves the enquiry for the office panel and also builds a WhatsApp message
+  // to the business number; the customer presses send in WhatsApp to finish.
   var WA_NUMBER = '447565021113';
+  // public key: it can only add an enquiry, never read one
+  var DB_URL = 'https://dgmmpdjtuqchhjhctkxq.supabase.co/rest/v1/rpc/submit_booking';
+  var DB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRnbW1wZGp0dXFjaGhqaGN0a3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTI5MDksImV4cCI6MjExMjMyODkwOX0.3pJ-EgPCBv691pUkjBHPigSlbOyCNu_Eqr7Di7iijeI';
+  var saveEnquiry = function (payload) {
+    return fetch(DB_URL, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', apikey: DB_KEY, Authorization: 'Bearer ' + DB_KEY },
+      body: JSON.stringify({ payload: payload })
+    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  };
   var clean = function (v) { return String(v || '').replace(/\s+/g, ' ').trim(); };
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1151,11 +1167,21 @@ section[id],form[id]{scroll-margin-top:84px}
     if (money) lines.push((isPrice ? 'My price: £' : 'Budget: £') + money);
     lines.push('', 'Name: ' + clean(f.name.value), 'Phone: ' + clean(f.phone.value));
     var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
-    var win = window.open(url, '_blank', 'noopener');
+    var saved = f.company_site.value ? Promise.resolve(null) : saveEnquiry({
+      name: clean(f.name.value), phone: clean(f.phone.value), email: clean(f.email.value),
+      from: clean(f.from.value), to: clean(f.to.value), date: f.date.value, type: f.type.value,
+      items: (isPrice ? '[Customer named their price] ' : '') + clean(f.items.value), budget: money
+    });
+    // opened straight away (not after saving) so pop-up blockers leave it alone
+    var win = window.open(url, '_blank');
+    if (win) win.opener = null;
     note.textContent = '';
     var msg = document.createTextNode(win
       ? 'Almost done: press send in WhatsApp and we will reply there. '
       : 'Tap the link to send your details on WhatsApp: ');
+    saved.then(function (job) {
+      if (typeof job === 'string') note.appendChild(document.createTextNode(' We have your enquiry, reference ' + job + '.'));
+    });
     note.appendChild(msg);
     var a = document.createElement('a');
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
