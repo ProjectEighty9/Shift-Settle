@@ -74,7 +74,14 @@ loginForm.addEventListener('submit', function (e) {
   btn.disabled = true; say('Sending…');
   db.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + location.pathname } }).then(function (res) {
     btn.disabled = false;
-    if (res.error) { say(res.error.message, 'bad'); return; }
+    if (res.error) {
+      // Supabase allows one sign-in email a minute; the earlier one still works, so offer its code.
+      if (/only request this after/i.test(res.error.message)) {
+        $('code-row').hidden = false;
+        say('A sign-in email was sent less than a minute ago. Use that one, or wait a minute and try again.', 'bad');
+      } else say(res.error.message, 'bad');
+      return;
+    }
     $('code-row').hidden = false;
     say('Check your email (and spam) and open the link on this device.', 'good');
   });
